@@ -1,0 +1,932 @@
+/* =========================================================
+   ZAJEDNIČKI STIL ZA SVE STRANICE
+   ========================================================= */
+
+/* ----- Boje, fontovi i "ease" kriva na jednom mestu ----- */
+:root {
+    --pozadina: #0b0b0c;
+    --pozadina-2: #131315;
+    --tekst: #ece8e1;
+    --priguseno: #8f8a82;
+    --zlato: #c8a96a;
+    --linija: rgba(236, 232, 225, 0.1);
+
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", "Segoe UI", Arial, sans-serif;
+
+    /* Glatka kriva za sve animacije (brzo krene, mekano stane) */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--pozadina);
+    color: var(--tekst);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ----- Prelaz između stranica (fade) ----- */
+.js body {
+    opacity: 0;
+    transition: opacity 1s var(--ease);
+}
+.js body.ucitano {
+    opacity: 1;
+}
+.js body.odlazak {
+    opacity: 0;
+    transition-duration: 0.45s;
+}
+
+/* ----- Zajednički sitni elementi ----- */
+.nadnaslov {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--zlato);
+}
+
+.obris {
+    /* Prazna slova samo sa zlatnim obrisom */
+    color: transparent;
+    -webkit-text-stroke: 1px var(--zlato);
+}
+
+/* =========================================================
+   MENI NA VRHU
+   ========================================================= */
+.zaglavlje {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 6vw;
+    border-bottom: 1px solid transparent;
+    transition: padding 0.6s var(--ease), background 0.6s var(--ease), border-color 0.6s var(--ease);
+}
+
+/* Kad se skroluje, meni dobije zamućenu pozadinu */
+.zaglavlje.skrolovano {
+    padding: 16px 6vw;
+    background: rgba(11, 11, 12, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: var(--linija);
+}
+
+.logo {
+    font-family: var(--serif);
+    font-size: 26px;
+    letter-spacing: 0.02em;
+}
+.logo em {
+    color: var(--zlato);
+}
+
+.meni {
+    display: flex;
+    gap: 40px;
+}
+
+.meni a {
+    position: relative;
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--priguseno);
+    transition: color 0.5s var(--ease);
+}
+
+/* Zlatna linija koja se "razvuče" ispod linka */
+.meni a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--zlato);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease);
+}
+
+.meni a:hover,
+.meni a.aktivno {
+    color: var(--tekst);
+}
+
+.meni a:hover::after,
+.meni a.aktivno::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* Dugme za meni na telefonu (sakriveno na računaru) */
+.dugme-meni {
+    display: none;
+    position: relative;
+    z-index: 101;
+    width: 32px;
+    height: 20px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.dugme-meni span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--tekst);
+    transition: transform 0.5s var(--ease), top 0.5s var(--ease);
+}
+.dugme-meni span:first-child { top: 4px; }
+.dugme-meni span:last-child  { top: 15px; }
+
+.meni-otvoren .dugme-meni span:first-child { top: 10px; transform: rotate(45deg); }
+.meni-otvoren .dugme-meni span:last-child  { top: 10px; transform: rotate(-45deg); }
+
+/* =========================================================
+   ANIMACIJE ULASKA I POJAVLJIVANJA
+   ========================================================= */
+
+/* Naslov koji "izroni" odozdo, red po red */
+.linija {
+    display: block;
+    overflow: hidden;
+}
+.linija > span {
+    display: block;
+    transition: transform 1.6s var(--ease);
+}
+.js .linija > span {
+    transform: translateY(105%);
+}
+.js .ucitano .linija > span {
+    transform: none;
+}
+.linija:nth-child(2) > span {
+    transition-delay: 0.15s;
+}
+
+/* Elementi koji se pojave odmah po učitavanju (--k je kašnjenje) */
+.js .ulaz {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.4s var(--ease) var(--k, 0s), transform 1.4s var(--ease) var(--k, 0s);
+}
+.js .ucitano .ulaz {
+    opacity: 1;
+    transform: none;
+}
+
+/* Elementi koji se pojave kad do njih doskroluješ */
+.js .otkrij {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 1.4s var(--ease) var(--k, 0s), transform 1.4s var(--ease) var(--k, 0s);
+}
+.js .otkrij.vidljivo {
+    opacity: 1;
+    transform: none;
+}
+
+/* =========================================================
+   POČETNA - HERO
+   ========================================================= */
+.hero {
+    position: relative;
+    height: 100vh;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 6vw;
+    overflow: hidden;
+}
+
+.hero-sjaj {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 50% at 72% 42%, rgba(200, 169, 106, 0.14), transparent 70%),
+        radial-gradient(ellipse 50% 60% at 8% 95%, rgba(80, 100, 160, 0.12), transparent 70%);
+}
+
+/* Broj 77 stoji iza Luke, pomeren ka njegovoj levoj strani
+   (veći broj u min() = broj ide više levo) */
+.hero-broj {
+    position: absolute;
+    right: calc(2vw + min(58vh, 630px));
+    top: 50%;
+    transform: translate(
+        calc(50% + var(--mis-x, 0) * 8px),
+        calc(-55% + var(--pomak, 0px) + var(--mis-y, 0) * 6px)
+    );
+    transition: transform 1s var(--ease);
+    font-family: var(--serif);
+    font-size: clamp(260px, 42vw, 640px);
+    line-height: 0.8;
+    -webkit-text-stroke-color: rgba(200, 169, 106, 0.25);
+    user-select: none;
+}
+
+/* ----- Luka (slika) ----- */
+.hero-slika {
+    position: absolute;
+    right: 2vw;
+    bottom: 0;
+    height: 90vh;
+    max-height: 980px;
+    aspect-ratio: 1085 / 1450;
+    pointer-events: none;
+    /* Pomera se malo na skrol i prati miš (suprotno od broja 77, zbog dubine) */
+    transform: translate3d(
+        calc(var(--mis-x, 0) * -14px),
+        calc(var(--pomak, 0px) + var(--mis-y, 0) * -10px),
+        0
+    );
+    transition: transform 1s var(--ease);
+}
+
+/* Topao zlatni sjaj iza njega */
+.hero-slika::before {
+    content: "";
+    position: absolute;
+    inset: 8% -15% 15%;
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 40%, rgba(200, 169, 106, 0.3), transparent 65%);
+    filter: blur(40px);
+}
+
+.hero-slika img {
+    display: block;
+    height: 100%;
+    width: auto;
+    /* Senka da "izađe" iz pozadine + blago utišane boje da se uklopi uz zlatnu */
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55)) saturate(0.92) contrast(1.04);
+    transition:
+        opacity 1.8s var(--ease) 0.4s,
+        transform 2.2s var(--ease) 0.4s,
+        filter 1.8s var(--ease) 0.4s;
+}
+
+/* Ulazak: izroni odozdo, iz blagog zamućenja */
+.js .hero-slika img {
+    opacity: 0;
+    transform: translateY(70px) scale(1.04);
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55)) saturate(0.92) contrast(1.04) blur(12px);
+}
+.js .ucitano .hero-slika img {
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55)) saturate(0.92) contrast(1.04) blur(0);
+}
+
+/* Donji deo hero-a se utapa u pozadinu, da Luka ne bude "odsečen" */
+.hero-utapanje {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18vh;
+    background: linear-gradient(to bottom, transparent, var(--pozadina));
+    pointer-events: none;
+}
+
+.hero-sadrzaj {
+    position: relative;
+    transform: translateY(var(--pomak, 0px));
+}
+
+.hero h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(72px, 13vw, 190px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 24px 0 36px;
+}
+.hero h1 .linija:nth-child(2) > span {
+    font-style: italic;
+    padding-left: 8vw;
+}
+
+.hero-podnaslov {
+    max-width: 420px;
+    font-size: 17px;
+    color: var(--priguseno);
+}
+
+.skrol-znak {
+    position: absolute;
+    left: 6vw;
+    bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--priguseno);
+}
+.skrol-znak i {
+    position: relative;
+    width: 60px;
+    height: 1px;
+    background: var(--linija);
+    overflow: hidden;
+}
+.skrol-znak i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--zlato);
+    animation: skrol 2.4s var(--ease) infinite;
+}
+@keyframes skrol {
+    0%        { transform: translateX(-100%); }
+    60%, 100% { transform: translateX(100%); }
+}
+
+/* =========================================================
+   POČETNA - UVOD
+   ========================================================= */
+.sadrzaj {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 160px 6vw;
+}
+
+.uvod {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8vw;
+    align-items: end;
+}
+
+.velika-izjava {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(36px, 4.4vw, 64px);
+    line-height: 1.15;
+}
+.velika-izjava em {
+    color: var(--zlato);
+}
+
+.tekst p {
+    margin-bottom: 1.2em;
+    font-size: 17px;
+    color: var(--priguseno);
+}
+
+.brze-cinjenice {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 40px;
+    border-top: 1px solid var(--linija);
+}
+.brze-cinjenice div {
+    padding-top: 24px;
+}
+.brze-cinjenice strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+.brze-cinjenice span {
+    font-size: 13px;
+    color: var(--priguseno);
+}
+
+/* =========================================================
+   POČETNA - "TUNEL" (tekst dolazi iz daljine ka tebi)
+   ========================================================= */
+.tunel {
+    position: relative;
+    /* Što više stavki, to duže skrolovanje */
+    height: calc((var(--broj) + 1) * 85vh);
+}
+
+.tunel-scena {
+    position: sticky;            /* scena stoji, a skrol samo pokreće animaciju */
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    perspective: 1000px;         /* ovo daje osećaj dubine */
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(200, 169, 106, 0.07), transparent 70%);
+}
+
+.tunel-stavka {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(760px, 88vw);
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    will-change: transform, opacity, filter;
+}
+
+.tunel-stavka .godina {
+    display: block;
+    font-family: var(--serif);
+    font-size: clamp(90px, 15vw, 200px);
+    line-height: 1;
+}
+
+.tunel-stavka h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(32px, 4vw, 54px);
+    margin: 8px 0 16px;
+}
+
+.tunel-stavka p {
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 18px;
+    color: var(--priguseno);
+}
+
+.tunel-oznaka {
+    position: absolute;
+    top: 110px;
+    left: 6vw;
+    right: 6vw;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--priguseno);
+}
+.tunel-oznaka b {
+    font-weight: 400;
+    color: var(--zlato);
+}
+
+.tunel-napredak {
+    position: absolute;
+    left: 6vw;
+    right: 6vw;
+    bottom: 48px;
+    height: 1px;
+    background: var(--linija);
+}
+.tunel-napredak span {
+    display: block;
+    height: 100%;
+    background: var(--zlato);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+/* Zlatne tačkice koje lete ka tebi */
+.cestica {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--zlato);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* =========================================================
+   POČETNA - KARTICE "ISTRAŽI"
+   ========================================================= */
+.naslov-sekcije {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(44px, 6vw, 88px);
+    line-height: 1.05;
+    margin: 20px 0 70px;
+}
+.naslov-sekcije em {
+    color: var(--zlato);
+}
+
+.kartice {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--linija);
+    border-left: 1px solid var(--linija);
+}
+
+.kartica-link {
+    position: relative;
+    padding: 40px 32px 48px;
+    border-right: 1px solid var(--linija);
+    border-bottom: 1px solid var(--linija);
+    overflow: hidden;
+}
+
+/* Zlatni sjaj koji se podigne odozdo na hover */
+.kartica-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(200, 169, 106, 0.1), transparent);
+    transform: translateY(100%);
+    transition: transform 0.9s var(--ease);
+}
+.kartica-link:hover::before {
+    transform: none;
+}
+
+.kartica-link > * {
+    position: relative;
+}
+
+.kartica-link .br {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--zlato);
+}
+
+.kartica-link h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 34px;
+    margin: 70px 0 10px;
+    transition: transform 0.8s var(--ease);
+}
+
+.kartica-link p {
+    font-size: 15px;
+    color: var(--priguseno);
+}
+
+.strelica {
+    display: inline-block;
+    margin-top: 30px;
+    color: var(--zlato);
+    transition: transform 0.7s var(--ease);
+}
+
+.kartica-link:hover h3 { transform: translateX(6px); }
+.kartica-link:hover .strelica { transform: translateX(12px); }
+
+/* =========================================================
+   PODSTRANICE
+   ========================================================= */
+.stranica-hero {
+    position: relative;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 220px 6vw 120px;
+}
+
+.stranica-hero h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(64px, 10vw, 150px);
+    line-height: 1;
+    margin: 24px 0 36px;
+}
+.stranica-hero h1 em {
+    color: var(--zlato);
+}
+
+.uvodni {
+    max-width: 620px;
+    font-size: 20px;
+    color: var(--priguseno);
+}
+
+/* Poglavlje: naslov levo (lepi se dok skroluješ), tekst desno */
+.poglavlje {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 6vw;
+    padding: 100px 0;
+    border-top: 1px solid var(--linija);
+}
+
+.poglavlje-oznaka {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+}
+
+.poglavlje h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 1.1;
+    margin-top: 14px;
+}
+
+.poglavlje p {
+    margin-bottom: 1.2em;
+    font-size: 18px;
+    color: var(--priguseno);
+}
+.poglavlje p strong {
+    font-weight: 400;
+    color: var(--tekst);
+}
+
+/* Istaknuta rečenica */
+.citat {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 140px 6vw;
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(30px, 3.8vw, 52px);
+    line-height: 1.3;
+}
+.citat em {
+    color: var(--zlato);
+}
+
+/* Tabela sa osnovnim podacima */
+.podaci {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 60px;
+}
+.podaci div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--linija);
+}
+.podaci dt {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--priguseno);
+}
+.podaci dd {
+    font-family: var(--serif);
+    font-size: 24px;
+    text-align: right;
+}
+
+/* Karijera - klubovi */
+.klub {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 6vw;
+    padding: 120px 0;
+    border-top: 1px solid var(--linija);
+}
+
+.klub-broj {
+    display: block;
+    font-family: var(--serif);
+    font-size: clamp(120px, 16vw, 240px);
+    line-height: 0.85;
+    transform: translateY(var(--pomak, 0px));
+}
+
+.klub h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1.05;
+    margin: 14px 0 24px;
+}
+
+.klub > div:last-child > p {
+    font-size: 18px;
+    color: var(--priguseno);
+    margin-bottom: 36px;
+}
+
+.momenti {
+    list-style: none;
+}
+.momenti li {
+    display: flex;
+    gap: 28px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--linija);
+    font-size: 16px;
+    transition: padding 0.6s var(--ease), color 0.6s var(--ease);
+}
+.momenti li:hover {
+    padding-left: 10px;
+}
+.momenti li span {
+    flex: 0 0 60px;
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--zlato);
+}
+
+/* Uspesi - brojke */
+.brojke {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--linija);
+    border-bottom: 1px solid var(--linija);
+}
+.brojka {
+    padding: 50px 28px;
+    border-right: 1px solid var(--linija);
+}
+.brojka:last-child {
+    border-right: 0;
+}
+.brojka strong {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(56px, 6vw, 88px);
+    line-height: 1;
+    margin-bottom: 14px;
+}
+.brojka span {
+    font-size: 14px;
+    color: var(--priguseno);
+}
+
+/* Uspesi - trofeji */
+.trofeji {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--linija);
+    border: 1px solid var(--linija);
+}
+.trofej {
+    padding: 44px 34px;
+    background: var(--pozadina);
+    transition: background 0.8s var(--ease);
+}
+.trofej:hover {
+    background: var(--pozadina-2);
+}
+.trofej .god {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--zlato);
+}
+.trofej h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.15;
+    margin: 40px 0 10px;
+}
+.trofej p {
+    font-size: 15px;
+    color: var(--priguseno);
+}
+
+/* Link za sledeću stranicu na dnu */
+.sledece {
+    display: block;
+    padding: 150px 6vw;
+    text-align: center;
+    border-top: 1px solid var(--linija);
+}
+.sledece strong {
+    display: block;
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(56px, 9vw, 130px);
+    line-height: 1;
+    transition: color 0.8s var(--ease), letter-spacing 0.8s var(--ease);
+}
+.sledece:hover strong {
+    color: var(--zlato);
+    font-style: italic;
+    letter-spacing: 0.02em;
+}
+
+/* =========================================================
+   PODNOŽJE
+   ========================================================= */
+/* Tri kolone: levo, sredina (ime), desno */
+.podnozje {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 6vw;
+    border-top: 1px solid var(--linija);
+    font-size: 13px;
+    color: var(--priguseno);
+}
+.podnozje span:last-child {
+    text-align: right;
+}
+.podnozje .autor {
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    color: var(--tekst);
+}
+
+/* =========================================================
+   TELEFONI I TABLETI
+   ========================================================= */
+@media (max-width: 900px) {
+    .dugme-meni {
+        display: block;
+    }
+
+    .meni {
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+        background: var(--pozadina);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s var(--ease);
+    }
+    .meni a {
+        font-size: 15px;
+    }
+    .meni.otvoren {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    /* Kad je meni otvoren, skidamo zamućenje da bi meni prekrio ceo ekran */
+    .zaglavlje.meni-otvoren {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .sadrzaj { padding: 110px 6vw; }
+    .uvod,
+    .poglavlje,
+    .klub,
+    .podaci { grid-template-columns: 1fr; }
+    .uvod { gap: 50px; }
+    .poglavlje-oznaka { position: static; }
+    .kartice { grid-template-columns: 1fr 1fr; }
+    .brojke { grid-template-columns: 1fr 1fr; }
+    .brojka:nth-child(2) { border-right: 0; }
+    .brojka:nth-child(-n+2) { border-bottom: 1px solid var(--linija); }
+    .trofeji { grid-template-columns: 1fr 1fr; }
+    /* Na telefonu Luka ide iza teksta, malo providniji */
+    .hero-slika {
+        right: -12vw;
+        height: 72vh;
+        opacity: 0.55;
+    }
+    .hero-broj { right: 20vw; }
+}
+
+@media (max-width: 560px) {
+    .kartice,
+    .trofeji { grid-template-columns: 1fr; }
+    .brze-cinjenice strong { font-size: 30px; }
+    .podnozje { grid-template-columns: 1fr; text-align: center; }
+    .podnozje span:last-child { text-align: center; }
+}
+
+/* =========================================================
+   AKO KORISNIK U SISTEMU IMA UKLJUČENO "SMANJI ANIMACIJE"
+   tunel postaje običan spisak, a sve je odmah vidljivo
+   ========================================================= */
+.mirno .tunel { height: auto; }
+.mirno .tunel-scena { position: static; height: auto; perspective: none; padding: 120px 0; }
+.mirno .tunel-stavka { position: static; opacity: 1; transform: none; margin: 0 auto 100px; }
+.mirno .tunel-oznaka,
+.mirno .tunel-napredak { display: none; }
+.mirno .otkrij,
+.mirno .ulaz { opacity: 1; transform: none; }
